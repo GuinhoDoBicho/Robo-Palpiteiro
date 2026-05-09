@@ -27,7 +27,7 @@
             padding: 10px;
         }
 
-        /* Bloqueio e Login */
+        /* Telas de Acesso */
         #lock-screen {
             position: fixed;
             inset: 0;
@@ -84,7 +84,7 @@
             width: 100%;
         }
 
-        /* Estilo Principal */
+        /* Animação do Título */
         @keyframes spider-pulse {
             0% { transform: scale(1); text-shadow: 0 0 5px var(--spider-red); }
             50% { transform: scale(1.02); text-shadow: 0 0 20px var(--spider-blue); }
@@ -116,7 +116,7 @@
             text-align: center;
         }
 
-        /* Compra Pulsante */
+        /* Popup de Venda */
         @keyframes pulse-buy {
             0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 36, 41, 0.7); }
             70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(230, 36, 41, 0); }
@@ -151,15 +151,47 @@
         }
 
         /* Resultados */
-        #result-area { width: 100%; margin-top: 30px; display: none; background: #111; padding: 20px; border-radius: 10px; }
-        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 15px; }
-        .game-item { background: var(--spider-blue); padding: 8px; border-radius: 4px; text-align: center; font-size: 0.9rem; font-weight: bold;}
+        #result-area {
+            width: 100%;
+            margin-top: 30px;
+            display: none;
+            background: #111;
+            padding: 20px;
+            border-radius: 10px;
+        }
 
-        #loader-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.95); border: 2px solid var(--spider-red); padding: 30px; z-index: 10000; text-align: center; }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .game-item {
+            background: var(--spider-blue);
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        #loader-popup {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            border: 2px solid var(--spider-red);
+            padding: 30px;
+            z-index: 10000;
+            text-align: center;
+        }
     </style>
 </head>
 <body oncontextmenu="return false;">
 
+    <!-- Login -->
     <div id="lock-screen">
         <div class="login-box">
             <h2 style="color: var(--spider-red);">🕷️ ACESSO AO ROBÔ</h2>
@@ -170,6 +202,7 @@
         </div>
     </div>
 
+    <!-- Conteúdo do Site -->
     <div id="main-content" style="display: none; width: 100%; max-width: 1200px;">
         <h1 class="main-title">ROBÔ PALPITERO DO GUINHO</h1>
         <p id="demo-status" style="text-align: center; color: #ffcc00; margin-bottom: 20px; font-weight: bold;"></p>
@@ -191,6 +224,7 @@
         </div>
     </div>
 
+    <!-- Popups -->
     <div id="buy-popup">
         <h2 style="color: var(--spider-red);">🕷️ LIMITE ATINGIDO!</h2>
         <p>Seus 3 testes acabaram. Adquira a versão completa!</p>
@@ -199,7 +233,7 @@
 
     <div id="loader-popup">
         <h3 style="color: var(--spider-red);">🕷️ IA PROCESSANDO...</h3>
-        <p>Buscando os melhores jogos...</p>
+        <p>Rastreando combinações únicas...</p>
     </div>
 
     <script>
@@ -237,7 +271,20 @@
                 atualizarTextoDemo();
             }
             document.getElementById('loader-popup').style.display = 'block';
-            setTimeout(() => { document.getElementById('loader-popup').style.display = 'none'; gerarLogica(tipo); }, 10000);
+            setTimeout(() => { 
+                document.getElementById('loader-popup').style.display = 'none'; 
+                gerarLogica(tipo); 
+            }, 10000);
+        }
+
+        // --- FUNÇÃO AUXILIAR PARA GERAR NÚMEROS ÚNICOS ---
+        function obterNumerosUnicos(quantidade, max, padSize) {
+            let conjunto = new Set();
+            while(conjunto.size < quantidade) {
+                let num = Math.floor(Math.random() * max) + (max === 25 ? 1 : 0);
+                conjunto.add(num.toString().padStart(padSize, '0'));
+            }
+            return Array.from(conjunto).join(' - ');
         }
 
         function gerarLogica(tipo) {
@@ -249,38 +296,42 @@
 
             if(tipo === 'TG') {
                 title.innerText = "Terno de Grupo (25 Jogos)";
-                for(let i=0; i<25; i++) itens.push(Array.from({length:3},()=>Math.floor(Math.random()*25)+1).join(' - '));
+                for(let i=0; i<25; i++) itens.push(obnerNumerosUnicosAlternativo(3, 25, 1, 2));
             } else if(tipo === 'TD') {
                 title.innerText = "Terno de Dezena (30 Jogos)";
-                for(let i=0; i<30; i++) itens.push(Array.from({length:3},()=>Math.floor(Math.random()*100).toString().padStart(2,'0')).join(' - '));
+                for(let i=0; i<30; i++) itens.push(obnerNumerosUnicosAlternativo(3, 100, 0, 2));
             } else if(tipo === 'MC') {
                 title.innerText = "Milhar e Centena (20 Sugestões)";
                 for(let i=0; i<20; i++) itens.push(Math.floor(Math.random()*10000).toString().padStart(4,'0'));
             } else if(tipo === 'DD') {
                 title.innerText = "Duque de Dezena (30 Jogos)";
-                for(let i=0; i<30; i++) itens.push(Array.from({length:2},()=>Math.floor(Math.random()*100).toString().padStart(2,'0')).join(' - '));
+                for(let i=0; i<30; i++) itens.push(obnerNumerosUnicosAlternativo(2, 100, 0, 2));
             }
 
             itens.forEach(txt => grid.innerHTML += `<div class="game-item">${txt}</div>`);
             window.scrollTo({ top: area.offsetTop, behavior: 'smooth' });
         }
 
+        // Função refinada para garantir a exclusão de repetidos em todos os tipos
+        function obnerNumerosUnicosAlternativo(qtd, total, inicio, pad) {
+            let arr = [];
+            while(arr.length < qtd) {
+                let n = Math.floor(Math.random() * total) + inicio;
+                let formatado = n.toString().padStart(pad, '0');
+                if(!arr.includes(formatado)) arr.push(formatado);
+            }
+            return arr.join(' - ');
+        }
+
         function limpar() { document.getElementById('result-area').style.display = 'none'; }
 
-        // --- CORREÇÃO IMEDIATA DA PARTILHA ---
         function compartilhar() {
             const modalidade = document.getElementById('res-title').innerText;
             const itens = document.querySelectorAll('.game-item');
             let listaJogos = "";
-
-            itens.forEach((item, index) => {
-                listaJogos += `Jogo ${index + 1}: ${item.innerText}\n`;
-            });
-
+            itens.forEach((item, index) => { listaJogos += `Jogo ${index + 1}: ${item.innerText}\n`; });
             const textoFinal = `*ROBÔ PALPITERO DO GUINHO*\n\n*Modalidade:* ${modalidade}\n\n*Sugestões da IA:*\n${listaJogos}\n\nBoa Sorte! 🕷️🕸️`;
-            
-            const linkWhatsapp = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoFinal)}`;
-            window.open(linkWhatsapp, '_blank');
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(textoFinal)}`, '_blank');
         }
 
         document.onkeydown = (e) => { if(e.keyCode == 123 || (e.ctrlKey && (e.keyCode == 85 || e.keyCode == 73))) return false; };
